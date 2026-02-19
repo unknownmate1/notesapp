@@ -287,16 +287,10 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus:
-    - "JWT Authentication (register, login, get current user)"
-    - "User Profile Management"
-    - "Helper Listing and Search"
-    - "Booking System"
-    - "Reviews and Ratings"
-    - "Messaging System"
+  current_focus: []
   stuck_tasks: []
-  test_all: true
-  test_priority: "sequential"
+  test_all: false
+  test_priority: "completed"
 
 agent_communication:
   - agent: "main"
