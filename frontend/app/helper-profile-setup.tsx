@@ -11,6 +11,7 @@ import {
   Alert,
   ActivityIndicator,
   Image,
+  Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -32,6 +33,16 @@ export default function HelperProfileSetup() {
   const [availability, setAvailability] = useState<string[]>([]);
   const [availabilityInput, setAvailabilityInput] = useState('');
   const [portfolioImages, setPortfolioImages] = useState<string[]>([]);
+  
+  // Personal details
+  const [age, setAge] = useState('');
+  const [height, setHeight] = useState('');
+  const [gender, setGender] = useState('');
+  
+  // Privacy settings
+  const [showAge, setShowAge] = useState(false);
+  const [showHeight, setShowHeight] = useState(false);
+  const [showGender, setShowGender] = useState(false);
 
   useEffect(() => {
     requestPermissions();
@@ -54,6 +65,16 @@ export default function HelperProfileSetup() {
       setBio(profile.bio || '');
       setAvailability(profile.availability || []);
       setPortfolioImages(profile.portfolio_images || []);
+      
+      // Personal details
+      setAge(profile.age?.toString() || '');
+      setHeight(profile.height || '');
+      setGender(profile.gender || '');
+      
+      // Privacy settings
+      setShowAge(profile.show_age || false);
+      setShowHeight(profile.show_height || false);
+      setShowGender(profile.show_gender || false);
     }
   }, [user]);
 
@@ -123,6 +144,12 @@ export default function HelperProfileSetup() {
         experience_level: experienceLevel,
         bio,
         portfolio_images: portfolioImages,
+        age: age ? parseInt(age) : null,
+        height: height || null,
+        gender: gender || null,
+        show_age: showAge,
+        show_height: showHeight,
+        show_gender: showGender,
       });
       updateUser(response.data);
       Alert.alert('Success', 'Helper profile updated successfully', [
@@ -261,6 +288,90 @@ export default function HelperProfileSetup() {
               numberOfLines={4}
               textAlignVertical="top"
             />
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Personal Details (Optional)</Text>
+            <Text style={styles.sectionSubtitle}>Control what clients can see</Text>
+            
+            <View style={styles.personalDetailItem}>
+              <View style={styles.personalDetailInputGroup}>
+                <Text style={styles.label}>Age</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter your age"
+                  value={age}
+                  onChangeText={setAge}
+                  keyboardType="number-pad"
+                />
+              </View>
+              <View style={styles.visibilityControl}>
+                <Text style={styles.visibilityLabel}>Show on profile</Text>
+                <Switch
+                  value={showAge}
+                  onValueChange={setShowAge}
+                  trackColor={{ false: '#E5E5E5', true: '#34C759' }}
+                  thumbColor="#fff"
+                />
+              </View>
+            </View>
+
+            <View style={styles.personalDetailItem}>
+              <View style={styles.personalDetailInputGroup}>
+                <Text style={styles.label}>Height</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g., 5'8\" or 172 cm"
+                  value={height}
+                  onChangeText={setHeight}
+                />
+              </View>
+              <View style={styles.visibilityControl}>
+                <Text style={styles.visibilityLabel}>Show on profile</Text>
+                <Switch
+                  value={showHeight}
+                  onValueChange={setShowHeight}
+                  trackColor={{ false: '#E5E5E5', true: '#34C759' }}
+                  thumbColor="#fff"
+                />
+              </View>
+            </View>
+
+            <View style={styles.personalDetailItem}>
+              <View style={styles.personalDetailInputGroup}>
+                <Text style={styles.label}>Gender</Text>
+                <View style={styles.genderButtons}>
+                  {['Male', 'Female', 'Other', 'Prefer not to say'].map((option) => (
+                    <TouchableOpacity
+                      key={option}
+                      style={[
+                        styles.genderButton,
+                        gender === option && styles.genderButtonActive,
+                      ]}
+                      onPress={() => setGender(option)}
+                    >
+                      <Text
+                        style={[
+                          styles.genderButtonText,
+                          gender === option && styles.genderButtonTextActive,
+                        ]}
+                      >
+                        {option}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+              <View style={styles.visibilityControl}>
+                <Text style={styles.visibilityLabel}>Show on profile</Text>
+                <Switch
+                  value={showGender}
+                  onValueChange={setShowGender}
+                  trackColor={{ false: '#E5E5E5', true: '#34C759' }}
+                  thumbColor="#fff"
+                />
+              </View>
+            </View>
           </View>
 
           <View style={styles.section}>
@@ -477,5 +588,49 @@ const styles = StyleSheet.create({
     right: -8,
     backgroundColor: '#fff',
     borderRadius: 12,
+  },
+  personalDetailItem: {
+    marginBottom: 24,
+  },
+  personalDetailInputGroup: {
+    marginBottom: 12,
+  },
+  visibilityControl: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F9F9F9',
+    borderRadius: 8,
+    padding: 12,
+  },
+  visibilityLabel: {
+    fontSize: 14,
+    color: '#666',
+  },
+  genderButtons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 8,
+  },
+  genderButton: {
+    backgroundColor: '#F5F5F5',
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  genderButtonActive: {
+    backgroundColor: '#E8F4FF',
+    borderColor: '#007AFF',
+  },
+  genderButtonText: {
+    fontSize: 14,
+    color: '#666',
+    fontWeight: '500',
+  },
+  genderButtonTextActive: {
+    color: '#007AFF',
   },
 });

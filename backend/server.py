@@ -45,6 +45,16 @@ class HelperProfile(BaseModel):
     bio: Optional[str] = None
     portfolio_images: List[str] = []  # base64 images
     is_online: bool = True  # online/offline status
+    
+    # Personal details
+    age: Optional[int] = None
+    height: Optional[str] = None  # e.g., "5'8\"" or "172 cm"
+    gender: Optional[str] = None  # e.g., "Male", "Female", "Other", "Prefer not to say"
+    
+    # Privacy settings for personal details
+    show_age: bool = False
+    show_height: bool = False
+    show_gender: bool = False
 
 class UserRegister(BaseModel):
     email: EmailStr

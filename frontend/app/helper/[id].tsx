@@ -188,6 +188,35 @@ export default function HelperDetail() {
           </View>
         </View>
 
+        {(helper.helper_profile.show_age || helper.helper_profile.show_height || helper.helper_profile.show_gender) && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Personal Details</Text>
+            <View style={styles.personalDetailsGrid}>
+              {helper.helper_profile.show_age && helper.helper_profile.age && (
+                <View style={styles.personalDetailCard}>
+                  <Ionicons name="calendar-outline" size={20} color="#007AFF" />
+                  <Text style={styles.personalDetailLabel}>Age</Text>
+                  <Text style={styles.personalDetailValue}>{helper.helper_profile.age} years</Text>
+                </View>
+              )}
+              {helper.helper_profile.show_height && helper.helper_profile.height && (
+                <View style={styles.personalDetailCard}>
+                  <Ionicons name="resize-outline" size={20} color="#007AFF" />
+                  <Text style={styles.personalDetailLabel}>Height</Text>
+                  <Text style={styles.personalDetailValue}>{helper.helper_profile.height}</Text>
+                </View>
+              )}
+              {helper.helper_profile.show_gender && helper.helper_profile.gender && (
+                <View style={styles.personalDetailCard}>
+                  <Ionicons name="person-outline" size={20} color="#007AFF" />
+                  <Text style={styles.personalDetailLabel}>Gender</Text>
+                  <Text style={styles.personalDetailValue}>{helper.helper_profile.gender}</Text>
+                </View>
+              )}
+            </View>
+          </View>
+        )}
+
         {helper.helper_profile.bio && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>About</Text>
@@ -632,5 +661,28 @@ const styles = StyleSheet.create({
     width: 200,
     height: 150,
     borderRadius: 12,
+  },
+  personalDetailsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  personalDetailCard: {
+    flex: 1,
+    minWidth: 100,
+    backgroundColor: '#F9F9F9',
+    borderRadius: 12,
+    padding: 16,
+    alignItems: 'center',
+    gap: 8,
+  },
+  personalDetailLabel: {
+    fontSize: 13,
+    color: '#666',
+  },
+  personalDetailValue: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#000',
   },
 });
