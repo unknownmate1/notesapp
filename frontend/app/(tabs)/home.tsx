@@ -35,11 +35,12 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [showFilters, setShowFilters] = useState(false);
+  const [showOnlineOnly, setShowOnlineOnly] = useState(false);
 
   const loadHelpers = async () => {
     try {
-      const response = await api.get('/helpers');
+      const params = showOnlineOnly ? '?online_only=true' : '';
+      const response = await api.get(`/helpers${params}`);
       setHelpers(response.data);
     } catch (error) {
       console.error('Error loading helpers:', error);
@@ -51,7 +52,7 @@ export default function Home() {
 
   useEffect(() => {
     loadHelpers();
-  }, []);
+  }, [showOnlineOnly]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);

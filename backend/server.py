@@ -44,6 +44,7 @@ class HelperProfile(BaseModel):
     experience_level: Optional[str] = None  # beginner, intermediate, expert
     bio: Optional[str] = None
     portfolio_images: List[str] = []  # base64 images
+    is_online: bool = True  # online/offline status
 
 class UserRegister(BaseModel):
     email: EmailStr
@@ -275,6 +276,23 @@ async def update_helper_profile(helper_data: HelperProfile, current_user = Depen
     updated_user = await db.users.find_one({"_id": current_user["_id"]})
     return await get_user_with_rating(updated_user)
 
+@api_router.put("/users/toggle-online")
+async def toggle_online_status(current_user = Depends(get_current_user)):
+    """Toggle helper's online/offline status"""
+    if not current_user.get("is_helper"):
+        raise HTTPException(status_code=400, detail="User is not a helper")
+    
+    helper_profile = current_user.get("helper_profile", {})
+    current_status = helper_profile.get("is_online", True)
+    new_status = not current_status
+    
+    await db.users.update_one(
+        {"_id": current_user["_id"]},
+        {"$set": {"helper_profile.is_online": new_status}}
+    )
+    
+    return {"is_online": new_status, "message": f"You are now {'online' if new_status else 'offline'}"}
+
 @api_router.get("/users/{user_id}", response_model=UserResponse)
 async def get_user(user_id: str):
     try:
@@ -292,7 +310,8 @@ async def get_helpers(
     skills: Optional[str] = None,
     location: Optional[str] = None,
     min_rate: Optional[float] = None,
-    max_rate: Optional[float] = None
+    max_rate: Optional[float] = None,
+    online_only: Optional[bool] = False
 ):
     query = {"is_helper": True}
     
@@ -303,6 +322,10 @@ async def get_helpers(
     for helper in helpers:
         helper_profile = helper.get("helper_profile")
         if not helper_profile:
+            continue
+        
+        # Filter by online status
+        if online_only and not helper_profile.get("is_online", True):
             continue
         
         # Filter by skills

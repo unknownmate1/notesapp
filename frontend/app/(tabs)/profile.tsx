@@ -7,15 +7,18 @@ import {
   ScrollView,
   Image,
   Alert,
+  Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../store/authStore';
+import api from '../../utils/api';
 
 export default function Profile() {
   const router = useRouter();
-  const { user, logout } = useAuthStore();
+  const { user, logout, updateUser } = useAuthStore();
+  const [isOnline, setIsOnline] = React.useState(user?.helper_profile?.is_online ?? true);
 
   const handleLogout = () => {
     Alert.alert(
@@ -33,6 +36,28 @@ export default function Profile() {
         },
       ]
     );
+  };
+
+  const toggleOnlineStatus = async () => {
+    try {
+      const response = await api.put('/users/toggle-online');
+      setIsOnline(response.data.is_online);
+      
+      // Update user in store
+      if (user) {
+        const updatedUser = {
+          ...user,
+          helper_profile: {
+            ...user.helper_profile,
+            is_online: response.data.is_online,
+          },
+        };
+        updateUser(updatedUser as any);
+      }
+    } catch (error) {
+      console.error('Error toggling status:', error);
+      Alert.alert('Error', 'Failed to update status');
+    }
   };
 
   return (
@@ -72,6 +97,26 @@ export default function Profile() {
           <Text style={styles.sectionTitle}>Helper Account</Text>
           {user?.is_helper ? (
             <>
+              <View style={styles.onlineStatusContainer}>
+                <View style={styles.onlineStatusLeft}>
+                  <View style={[styles.statusDot, isOnline ? styles.statusDotOnline : styles.statusDotOffline]} />
+                  <View>
+                    <Text style={styles.onlineStatusTitle}>
+                      {isOnline ? 'Available for Work' : 'Currently Offline'}
+                    </Text>
+                    <Text style={styles.onlineStatusSubtitle}>
+                      {isOnline ? 'Clients can see and book you' : 'Hidden from search results'}
+                    </Text>
+                  </View>
+                </View>
+                <Switch
+                  value={isOnline}
+                  onValueChange={toggleOnlineStatus}
+                  trackColor={{ false: '#E5E5E5', true: '#34C759' }}
+                  thumbColor="#fff"
+                />
+              </View>
+              
               <TouchableOpacity
                 style={styles.menuItem}
                 onPress={() => router.push('/helper-profile-setup')}
@@ -276,5 +321,41 @@ const styles = StyleSheet.create({
   versionText: {
     fontSize: 12,
     color: '#999',
+  },
+  onlineStatusContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F9F9F9',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+  },
+  onlineStatusLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  statusDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+  },
+  statusDotOnline: {
+    backgroundColor: '#34C759',
+  },
+  statusDotOffline: {
+    backgroundColor: '#FF3B30',
+  },
+  onlineStatusTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#000',
+    marginBottom: 2,
+  },
+  onlineStatusSubtitle: {
+    fontSize: 12,
+    color: '#666',
   },
 });
