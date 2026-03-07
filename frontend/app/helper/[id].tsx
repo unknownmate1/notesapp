@@ -220,6 +220,19 @@ export default function HelperDetail() {
           </View>
         )}
 
+        {helper.helper_profile.portfolio_images && helper.helper_profile.portfolio_images.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Portfolio</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.portfolioContainer}>
+                {helper.helper_profile.portfolio_images.map((img, index) => (
+                  <Image key={index} source={{ uri: img }} style={styles.portfolioImage} />
+                ))}
+              </View>
+            </ScrollView>
+          </View>
+        )}
+
         {reviews.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Reviews ({reviews.length})</Text>
@@ -610,5 +623,14 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
+  },
+  portfolioContainer: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  portfolioImage: {
+    width: 200,
+    height: 150,
+    borderRadius: 12,
   },
 });

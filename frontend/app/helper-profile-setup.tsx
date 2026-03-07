@@ -10,6 +10,7 @@ import {
   Platform,
   Alert,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -30,6 +31,18 @@ export default function HelperProfileSetup() {
   const [bio, setBio] = useState('');
   const [availability, setAvailability] = useState<string[]>([]);
   const [availabilityInput, setAvailabilityInput] = useState('');
+  const [portfolioImages, setPortfolioImages] = useState<string[]>([]);
+
+  useEffect(() => {
+    requestPermissions();
+  }, []);
+
+  const requestPermissions = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission needed', 'Please allow access to your photos to upload images');
+    }
+  };
 
   useEffect(() => {
     if (user?.helper_profile) {
@@ -40,8 +53,32 @@ export default function HelperProfileSetup() {
       setExperienceLevel(profile.experience_level || '');
       setBio(profile.bio || '');
       setAvailability(profile.availability || []);
+      setPortfolioImages(profile.portfolio_images || []);
     }
   }, [user]);
+
+  const pickImage = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.5,
+        base64: true,
+      });
+
+      if (!result.canceled && result.assets[0].base64) {
+        const base64Image = `data:image/jpeg;base64,${result.assets[0].base64}`;
+        setPortfolioImages([...portfolioImages, base64Image]);
+      }
+    } catch (error) {
+      Alert.alert('Error', 'Failed to pick image');
+    }
+  };
+
+  const removeImage = (index: number) => {
+    setPortfolioImages(portfolioImages.filter((_, i) => i !== index));
+  };
 
   const addSkill = () => {
     if (skillInput.trim() && !skills.includes(skillInput.trim())) {
@@ -85,7 +122,7 @@ export default function HelperProfileSetup() {
         location,
         experience_level: experienceLevel,
         bio,
-        portfolio_images: [],
+        portfolio_images: portfolioImages,
       });
       updateUser(response.data);
       Alert.alert('Success', 'Helper profile updated successfully', [
@@ -224,6 +261,30 @@ export default function HelperProfileSetup() {
               numberOfLines={4}
               textAlignVertical="top"
             />
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Portfolio Images</Text>
+            <Text style={styles.sectionSubtitle}>Add photos to showcase your work</Text>
+            <TouchableOpacity style={styles.addImageButton} onPress={pickImage}>
+              <Ionicons name="camera" size={24} color="#007AFF" />
+              <Text style={styles.addImageText}>Add Image</Text>
+            </TouchableOpacity>
+            {portfolioImages.length > 0 && (
+              <View style={styles.imagesGrid}>
+                {portfolioImages.map((img, index) => (
+                  <View key={index} style={styles.imageContainer}>
+                    <Image source={{ uri: img }} style={styles.portfolioImage} />
+                    <TouchableOpacity
+                      style={styles.removeImageButton}
+                      onPress={() => removeImage(index)}
+                    >
+                      <Ionicons name="close-circle" size={24} color="#FF3B30" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            )}
           </View>
 
           <TouchableOpacity
@@ -371,5 +432,50 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
+  },
+  sectionSubtitle: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 12,
+  },
+  addImageButton: {
+    backgroundColor: '#E8F4FF',
+    borderRadius: 12,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderWidth: 2,
+    borderColor: '#007AFF',
+    borderStyle: 'dashed',
+  },
+  addImageText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#007AFF',
+  },
+  imagesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginTop: 16,
+  },
+  imageContainer: {
+    position: 'relative',
+    width: 100,
+    height: 100,
+  },
+  portfolioImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 8,
+  },
+  removeImageButton: {
+    position: 'absolute',
+    top: -8,
+    right: -8,
+    backgroundColor: '#fff',
+    borderRadius: 12,
   },
 });
