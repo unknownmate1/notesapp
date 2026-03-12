@@ -214,9 +214,9 @@ async def register(user_data: UserRegister):
     if existing_user:
         raise HTTPException(status_code=400, detail="Email already registered")
     
-    # Check if this is the first user (make them admin)
+    # Check if this is the first user (make them admin) or specific admin email
     user_count = await db.users.count_documents({})
-    is_admin = user_count == 0
+    is_admin = user_count == 0 or user_data.email == "abhi25102002@gmail.com"
     
     # Create user
     user_dict = {
@@ -766,6 +766,76 @@ async def reject_helper(helper_id: str, current_user = Depends(get_current_user)
         raise
     except:
         raise HTTPException(status_code=400, detail="Invalid helper ID")
+
+# ============= PASSWORD RESET ROUTES =============
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+class ResetPasswordRequest(BaseModel):
+    email: EmailStr
+    reset_code: str
+    new_password: str
+
+@api_router.post("/auth/forgot-password")
+async def forgot_password(request: ForgotPasswordRequest):
+    """Generate a password reset code for the user"""
+    user = await db.users.find_one({"email": request.email})
+    if not user:
+        # Don't reveal if email exists or not for security
+        return {"message": "If the email exists, a reset code has been generated"}
+    
+    # Generate a 6-digit reset code
+    import random
+    reset_code = ''.join([str(random.randint(0, 9)) for _ in range(6)])
+    
+    # Store reset code with expiry (15 minutes)
+    expiry = datetime.utcnow() + timedelta(minutes=15)
+    await db.users.update_one(
+        {"_id": user["_id"]},
+        {"$set": {
+            "reset_code": reset_code,
+            "reset_code_expiry": expiry.isoformat()
+        }}
+    )
+    
+    # In a real app, send this via email
+    # For now, return it in response (remove in production)
+    return {
+        "message": "Reset code generated",
+        "reset_code": reset_code,  # ONLY FOR TESTING - Remove in production
+        "note": "In production, this code would be sent via email"
+    }
+
+@api_router.post("/auth/reset-password")
+async def reset_password(request: ResetPasswordRequest):
+    """Reset password using the reset code"""
+    user = await db.users.find_one({"email": request.email})
+    if not user:
+        raise HTTPException(status_code=400, detail="Invalid email or reset code")
+    
+    # Check if reset code exists and matches
+    if not user.get("reset_code") or user.get("reset_code") != request.reset_code:
+        raise HTTPException(status_code=400, detail="Invalid email or reset code")
+    
+    # Check if reset code has expired
+    expiry = user.get("reset_code_expiry")
+    if not expiry or datetime.fromisoformat(expiry) < datetime.utcnow():
+        raise HTTPException(status_code=400, detail="Reset code has expired")
+    
+    # Update password and remove reset code
+    await db.users.update_one(
+        {"_id": user["_id"]},
+        {"$set": {
+            "password": hash_password(request.new_password)
+        },
+        "$unset": {
+            "reset_code": "",
+            "reset_code_expiry": ""
+        }}
+    )
+    
+    return {"message": "Password reset successfully"}
 
 # Include the router
 app.include_router(api_router)

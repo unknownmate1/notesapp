@@ -85,6 +85,13 @@ export default function Login() {
             </TouchableOpacity>
 
             <TouchableOpacity
+              style={styles.forgotButton}
+              onPress={() => router.push('/forgot-password')}
+            >
+              <Text style={styles.forgotText}>Forgot Password?</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
               style={styles.linkButton}
               onPress={() => router.push('/(auth)/register')}
             >
@@ -160,6 +167,16 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
+  },
+  forgotButton: {
+    marginTop: 12,
+    alignItems: 'center',
+    padding: 8,
+  },
+  forgotText: {
+    color: '#007AFF',
+    fontSize: 14,
+    fontWeight: '500',
   },
   linkButton: {
     marginTop: 16,
