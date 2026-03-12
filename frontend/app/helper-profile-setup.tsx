@@ -46,6 +46,11 @@ export default function HelperProfileSetup() {
   const [showAge, setShowAge] = useState(false);
   const [showHeight, setShowHeight] = useState(false);
   const [showGender, setShowGender] = useState(false);
+  
+  // Category selection
+  const [category, setCategory] = useState('');
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const [categorySearch, setCategorySearch] = useState('');
 
   useEffect(() => {
     requestPermissions();
@@ -68,6 +73,7 @@ export default function HelperProfileSetup() {
       setBio(profile.bio || '');
       setAvailability(profile.availability || []);
       setPortfolioImages(profile.portfolio_images || []);
+      setCategory(profile.category || '');
       
       // Personal details
       setAge(profile.age?.toString() || '');
@@ -80,6 +86,10 @@ export default function HelperProfileSetup() {
       setShowGender(profile.show_gender || false);
     }
   }, [user]);
+
+  const filteredCategories = WORK_CATEGORIES.filter(cat =>
+    cat.toLowerCase().includes(categorySearch.toLowerCase())
+  );
 
   const pickImage = async () => {
     try {
@@ -127,8 +137,8 @@ export default function HelperProfileSetup() {
   };
 
   const handleSave = async () => {
-    if (!hourlyRate || !location || !experienceLevel) {
-      Alert.alert('Error', 'Please fill in all required fields');
+    if (!hourlyRate || !location || !experienceLevel || !category) {
+      Alert.alert('Error', 'Please fill in all required fields including work category');
       return;
     }
 
@@ -147,6 +157,7 @@ export default function HelperProfileSetup() {
         experience_level: experienceLevel,
         bio,
         portfolio_images: portfolioImages,
+        category,
         age: age ? parseInt(age) : null,
         height: height || null,
         gender: gender || null,
@@ -182,6 +193,28 @@ export default function HelperProfileSetup() {
         </View>
 
         <ScrollView contentContainerStyle={styles.scrollContent}>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Work Category *</Text>
+            <TouchableOpacity
+              style={styles.categorySelector}
+              onPress={() => setShowCategoryModal(true)}
+            >
+              {category ? (
+                <View style={styles.categorySelected}>
+                  <Ionicons
+                    name={CATEGORY_ICONS[category] as any || 'briefcase'}
+                    size={24}
+                    color="#007AFF"
+                  />
+                  <Text style={styles.categorySelectedText}>{category}</Text>
+                </View>
+              ) : (
+                <Text style={styles.categorySelectorPlaceholder}>Select your profession</Text>
+              )}
+              <Ionicons name="chevron-forward" size={20} color="#C7C7CC" />
+            </TouchableOpacity>
+          </View>
+
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Skills *</Text>
             <View style={styles.inputRow}>
@@ -414,6 +447,60 @@ export default function HelperProfileSetup() {
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <Modal
+        visible={showCategoryModal}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setShowCategoryModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Select Work Category</Text>
+              <TouchableOpacity onPress={() => setShowCategoryModal(false)}>
+                <Ionicons name="close" size={24} color="#000" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.searchContainer}>
+              <Ionicons name="search" size={20} color="#999" style={styles.searchIcon} />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search categories..."
+                value={categorySearch}
+                onChangeText={setCategorySearch}
+                autoFocus
+              />
+            </View>
+
+            <FlatList
+              data={filteredCategories}
+              keyExtractor={(item) => item}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.categoryItem}
+                  onPress={() => {
+                    setCategory(item);
+                    setShowCategoryModal(false);
+                    setCategorySearch('');
+                  }}
+                >
+                  <Ionicons
+                    name={CATEGORY_ICONS[item] as any || 'briefcase'}
+                    size={24}
+                    color="#007AFF"
+                  />
+                  <Text style={styles.categoryItemText}>{item}</Text>
+                  {category === item && (
+                    <Ionicons name="checkmark" size={24} color="#34C759" />
+                  )}
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -641,5 +728,85 @@ const styles = StyleSheet.create({
   },
   genderButtonTextActive: {
     color: '#007AFF',
+  },
+  categorySelector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F5F5F5',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E5E5E5',
+  },
+  categorySelected: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  categorySelectedText: {
+    fontSize: 16,
+    color: '#000',
+    fontWeight: '500',
+  },
+  categorySelectorPlaceholder: {
+    fontSize: 16,
+    color: '#999',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    maxHeight: '80%',
+    paddingBottom: 20,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E5E5',
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#000',
+  },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F5F5F5',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    margin: 16,
+    height: 48,
+  },
+  searchIcon: {
+    marginRight: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 16,
+    color: '#000',
+  },
+  categoryItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F5F5F5',
+    gap: 12,
+  },
+  categoryItemText: {
+    flex: 1,
+    fontSize: 16,
+    color: '#000',
   },
 });
