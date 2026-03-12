@@ -11,6 +11,7 @@ interface HelperProfile {
   bio: string | null;
   portfolio_images: string[];
   is_online?: boolean;
+  category?: string | null;
   age?: number | null;
   height?: string | null;
   gender?: string | null;

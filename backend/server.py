@@ -46,6 +46,9 @@ class HelperProfile(BaseModel):
     portfolio_images: List[str] = []  # base64 images
     is_online: bool = True  # online/offline status
     
+    # Work category (primary profession)
+    category: Optional[str] = None  # e.g., "Plumber", "Software Developer"
+    
     # Personal details
     age: Optional[int] = None
     height: Optional[str] = None  # e.g., "5'8\"" or "172 cm"
@@ -321,7 +324,8 @@ async def get_helpers(
     location: Optional[str] = None,
     min_rate: Optional[float] = None,
     max_rate: Optional[float] = None,
-    online_only: Optional[bool] = False
+    online_only: Optional[bool] = False,
+    category: Optional[str] = None
 ):
     query = {"is_helper": True}
     
@@ -337,6 +341,12 @@ async def get_helpers(
         # Filter by online status
         if online_only and not helper_profile.get("is_online", True):
             continue
+        
+        # Filter by category
+        if category:
+            helper_category = helper_profile.get("category", "").lower()
+            if category.lower() not in helper_category:
+                continue
         
         # Filter by skills
         if skills:

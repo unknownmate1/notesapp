@@ -12,6 +12,8 @@ import {
   ActivityIndicator,
   Image,
   Switch,
+  Modal,
+  FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,6 +21,7 @@ import { useRouter } from 'expo-router';
 import { useAuthStore } from '../store/authStore';
 import api from '../utils/api';
 import * as ImagePicker from 'expo-image-picker';
+import { WORK_CATEGORIES, CATEGORY_ICONS } from '../constants/categories';
 
 export default function HelperProfileSetup() {
   const router = useRouter();
