@@ -12,6 +12,7 @@ interface HelperProfile {
   portfolio_images: string[];
   is_online?: boolean;
   category?: string | null;
+  account_status?: string; // pending, approved, rejected
   age?: number | null;
   height?: string | null;
   gender?: string | null;
@@ -27,6 +28,7 @@ interface User {
   phone: string | null;
   profile_image: string | null;
   is_helper: boolean;
+  is_admin?: boolean;
   helper_profile: HelperProfile | null;
   average_rating: number | null;
   total_reviews: number;

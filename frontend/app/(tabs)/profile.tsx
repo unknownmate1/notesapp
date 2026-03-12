@@ -141,6 +141,42 @@ export default function Profile() {
                   <Text style={styles.statLabel}>Reviews</Text>
                 </View>
               </View>
+              
+              {user.helper_profile?.account_status && (
+                <View style={styles.statusCard}>
+                  <View style={styles.statusHeader}>
+                    <Ionicons
+                      name={
+                        user.helper_profile.account_status === 'approved'
+                          ? 'checkmark-circle'
+                          : user.helper_profile.account_status === 'rejected'
+                          ? 'close-circle'
+                          : 'time'
+                      }
+                      size={24}
+                      color={
+                        user.helper_profile.account_status === 'approved'
+                          ? '#34C759'
+                          : user.helper_profile.account_status === 'rejected'
+                          ? '#FF3B30'
+                          : '#FF9500'
+                      }
+                    />
+                    <Text style={styles.statusTitle}>
+                      Account Status:{' '}
+                      {user.helper_profile.account_status.charAt(0).toUpperCase() +
+                        user.helper_profile.account_status.slice(1)}
+                    </Text>
+                  </View>
+                  <Text style={styles.statusDescription}>
+                    {user.helper_profile.account_status === 'approved'
+                      ? 'Your helper account is approved. You can start accepting bookings!'
+                      : user.helper_profile.account_status === 'rejected'
+                      ? 'Your helper application was not approved. Please contact support for more information.'
+                      : 'Your helper profile is under review by the admin. You will be notified once approved.'}
+                  </Text>
+                </View>
+              )}
             </>
           ) : (
             <TouchableOpacity
@@ -159,6 +195,18 @@ export default function Profile() {
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Account</Text>
+          {user?.is_admin && (
+            <TouchableOpacity
+              style={styles.menuItem}
+              onPress={() => router.push('/admin-panel')}
+            >
+              <View style={styles.menuItemLeft}>
+                <Ionicons name="shield-checkmark-outline" size={24} color="#FF9500" />
+                <Text style={[styles.menuItemText, { color: '#FF9500' }]}>Admin Panel</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color="#C7C7CC" />
+            </TouchableOpacity>
+          )}
           <TouchableOpacity style={styles.menuItem} onPress={handleLogout}>
             <View style={styles.menuItemLeft}>
               <Ionicons name="log-out-outline" size={24} color="#FF3B30" />
@@ -357,5 +405,27 @@ const styles = StyleSheet.create({
   onlineStatusSubtitle: {
     fontSize: 12,
     color: '#666',
+  },
+  statusCard: {
+    backgroundColor: '#F9F9F9',
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 16,
+  },
+  statusHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  statusTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#000',
+  },
+  statusDescription: {
+    fontSize: 14,
+    color: '#666',
+    lineHeight: 20,
   },
 });

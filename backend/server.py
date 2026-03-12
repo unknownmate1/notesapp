@@ -49,6 +49,9 @@ class HelperProfile(BaseModel):
     # Work category (primary profession)
     category: Optional[str] = None  # e.g., "Plumber", "Software Developer"
     
+    # Approval status
+    account_status: str = "pending"  # pending, approved, rejected
+    
     # Personal details
     age: Optional[int] = None
     height: Optional[str] = None  # e.g., "5'8\"" or "172 cm"
@@ -211,6 +214,10 @@ async def register(user_data: UserRegister):
     if existing_user:
         raise HTTPException(status_code=400, detail="Email already registered")
     
+    # Check if this is the first user (make them admin)
+    user_count = await db.users.count_documents({})
+    is_admin = user_count == 0
+    
     # Create user
     user_dict = {
         "email": user_data.email,
@@ -219,6 +226,7 @@ async def register(user_data: UserRegister):
         "phone": user_data.phone,
         "profile_image": None,
         "is_helper": False,
+        "is_admin": is_admin,
         "helper_profile": None,
         "created_at": datetime.utcnow().isoformat()
     }
@@ -325,7 +333,8 @@ async def get_helpers(
     min_rate: Optional[float] = None,
     max_rate: Optional[float] = None,
     online_only: Optional[bool] = False,
-    category: Optional[str] = None
+    category: Optional[str] = None,
+    show_all: Optional[bool] = False  # For admin to see all helpers
 ):
     query = {"is_helper": True}
     
@@ -336,6 +345,10 @@ async def get_helpers(
     for helper in helpers:
         helper_profile = helper.get("helper_profile")
         if not helper_profile:
+            continue
+        
+        # Filter by approval status (only show approved unless show_all is True)
+        if not show_all and helper_profile.get("account_status", "pending") != "approved":
             continue
         
         # Filter by online status
@@ -692,6 +705,67 @@ async def mark_message_read(message_id: str, current_user = Depends(get_current_
         return {"message": "Message marked as read"}
     except:
         raise HTTPException(status_code=400, detail="Invalid message ID")
+
+# ============= ADMIN ROUTES =============
+
+@api_router.get("/admin/pending-helpers", response_model=List[UserResponse])
+async def get_pending_helpers(current_user = Depends(get_current_user)):
+    """Get all helpers pending approval (admin only)"""
+    if not current_user.get("is_admin", False):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Find all helpers with pending status
+    helpers = await db.users.find({"is_helper": True}).to_list(1000)
+    
+    pending_helpers = []
+    for helper in helpers:
+        helper_profile = helper.get("helper_profile")
+        if helper_profile and helper_profile.get("account_status", "pending") == "pending":
+            pending_helpers.append(await get_user_with_rating(helper))
+    
+    return pending_helpers
+
+@api_router.put("/admin/approve-helper/{helper_id}")
+async def approve_helper(helper_id: str, current_user = Depends(get_current_user)):
+    """Approve a helper account (admin only)"""
+    if not current_user.get("is_admin", False):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    try:
+        result = await db.users.update_one(
+            {"_id": ObjectId(helper_id), "is_helper": True},
+            {"$set": {"helper_profile.account_status": "approved"}}
+        )
+        
+        if result.modified_count == 0:
+            raise HTTPException(status_code=404, detail="Helper not found")
+        
+        return {"message": "Helper approved successfully"}
+    except HTTPException:
+        raise
+    except:
+        raise HTTPException(status_code=400, detail="Invalid helper ID")
+
+@api_router.put("/admin/reject-helper/{helper_id}")
+async def reject_helper(helper_id: str, current_user = Depends(get_current_user)):
+    """Reject a helper account (admin only)"""
+    if not current_user.get("is_admin", False):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    try:
+        result = await db.users.update_one(
+            {"_id": ObjectId(helper_id), "is_helper": True},
+            {"$set": {"helper_profile.account_status": "rejected"}}
+        )
+        
+        if result.modified_count == 0:
+            raise HTTPException(status_code=404, detail="Helper not found")
+        
+        return {"message": "Helper rejected"}
+    except HTTPException:
+        raise
+    except:
+        raise HTTPException(status_code=400, detail="Invalid helper ID")
 
 # Include the router
 app.include_router(api_router)
