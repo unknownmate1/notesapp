@@ -10,6 +10,13 @@ interface HelperProfile {
   experience_level: string | null;
   bio: string | null;
   portfolio_images: string[];
+  is_online?: boolean;
+  age?: number | null;
+  height?: string | null;
+  gender?: string | null;
+  show_age?: boolean;
+  show_height?: boolean;
+  show_gender?: boolean;
 }
 
 interface User {

@@ -321,7 +321,7 @@ export default function HelperProfileSetup() {
                 <Text style={styles.label}>Height</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="e.g., 5'8\" or 172 cm"
+                  placeholder="e.g., 5'8'' or 172 cm"
                   value={height}
                   onChangeText={setHeight}
                 />
@@ -453,6 +453,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#000',
     marginBottom: 12,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#000',
+    marginBottom: 8,
   },
   input: {
     backgroundColor: '#F5F5F5',
