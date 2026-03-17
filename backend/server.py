@@ -812,6 +812,27 @@ async def delete_helper(helper_id: str, current_user = Depends(get_current_user)
     except:
         raise HTTPException(status_code=400, detail="Invalid helper ID")
 
+# ============= ADMIN SETUP ROUTE =============
+
+@api_router.post("/admin/setup-admins")
+async def setup_admins():
+    """One-time setup to make specific emails admins"""
+    admin_emails = ["abhi25102002@gmail.com", "abhishektheaor@gmail.com"]
+    
+    updated_count = 0
+    for email in admin_emails:
+        result = await db.users.update_one(
+            {"email": {"$regex": f"^{email}$", "$options": "i"}},  # Case insensitive
+            {"$set": {"is_admin": True}}
+        )
+        if result.modified_count > 0:
+            updated_count += 1
+    
+    return {
+        "message": f"Admin setup complete. Updated {updated_count} users.",
+        "admin_emails": admin_emails
+    }
+
 # ============= PASSWORD RESET ROUTES =============
 
 class ForgotPasswordRequest(BaseModel):
