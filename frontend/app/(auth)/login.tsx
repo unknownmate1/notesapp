@@ -17,19 +17,22 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function Login() {
   const router = useRouter();
   const login = useAuthStore((state) => state.login);
+  const [loginMethod, setLoginMethod] = useState<'email' | 'phone'>('email');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-    if (!email || !password) {
+    const identifier = loginMethod === 'email' ? email : phone;
+    if (!identifier || !password) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
 
     setLoading(true);
     try {
-      await login(email, password);
+      await login(loginMethod === 'email' ? email : '', loginMethod === 'phone' ? phone : '', password);
       router.replace('/(tabs)/home');
     } catch (error: any) {
       Alert.alert('Login Failed', error.message);

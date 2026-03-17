@@ -69,7 +69,8 @@ class UserRegister(BaseModel):
     phone: Optional[str] = None
 
 class UserLogin(BaseModel):
-    email: EmailStr
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = None
     password: str
 
 class UserProfile(BaseModel):
@@ -249,9 +250,18 @@ async def register(user_data: UserRegister):
 
 @api_router.post("/auth/login", response_model=TokenResponse)
 async def login(credentials: UserLogin):
-    user = await db.users.find_one({"email": credentials.email})
+    # Find user by email or phone
+    query = {}
+    if credentials.email:
+        query["email"] = credentials.email
+    elif credentials.phone:
+        query["phone"] = credentials.phone
+    else:
+        raise HTTPException(status_code=400, detail="Email or phone is required")
+    
+    user = await db.users.find_one(query)
     if not user or not verify_password(credentials.password, user["password"]):
-        raise HTTPException(status_code=401, detail="Invalid email or password")
+        raise HTTPException(status_code=401, detail="Invalid credentials")
     
     access_token = create_access_token({"sub": str(user["_id"])})
     
