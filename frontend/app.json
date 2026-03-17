@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Helper Marketplace",
-    "slug": "helper-marketplace",
+    "name": "RENTme",
+    "slug": "rentme",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "helper-marketplace",
+    "scheme": "rentme",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -15,7 +15,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.helpermarketplace.app",
+      "bundleIdentifier": "com.rentme.app",
       "buildNumber": "1",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Upload photos for your helper profile",
@@ -24,7 +24,7 @@
       }
     },
     "android": {
-      "package": "com.helpermarketplace.app",
+      "package": "com.rentme.app",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
