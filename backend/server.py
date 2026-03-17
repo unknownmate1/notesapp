@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional
 
 ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
+load_dotenv(ROOT_DIR / '.env', override=False)
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
@@ -22,7 +22,7 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
 # JWT Configuration
-SECRET_KEY = "your-secret-key-change-in-production-12345678"
+SECRET_KEY = os.environ.get('SECRET_KEY', 'your-secret-key-change-in-production-12345678')
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 
@@ -219,8 +219,9 @@ async def register(user_data: UserRegister):
     if existing_user:
         raise HTTPException(status_code=400, detail="Email already registered")
     
-    # List of admin emails
-    admin_emails = ["abhi25102002@gmail.com", "abhishektheaor@gmail.com"]
+    # List of admin emails from environment
+    admin_emails_str = os.environ.get('ADMIN_EMAILS', 'abhi25102002@gmail.com,abhishektheaor@gmail.com')
+    admin_emails = [email.strip() for email in admin_emails_str.split(',')]
     is_admin = user_data.email.lower() in [email.lower() for email in admin_emails]
     
     # Create user
