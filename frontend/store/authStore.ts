@@ -41,7 +41,7 @@ interface AuthState {
   isLoading: boolean;
   setUser: (user: User | null) => void;
   setToken: (token: string | null) => void;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, phone: string, password: string) => Promise<void>;
   register: (email: string, password: string, name: string, phone?: string) => Promise<void>;
   logout: () => Promise<void>;
   loadUser: () => Promise<void>;
@@ -58,9 +58,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   
   updateUser: (user) => set({ user }),
 
-  login: async (email: string, password: string) => {
+  login: async (email: string, phone: string, password: string) => {
     try {
-      const response = await api.post('/auth/login', { email, password });
+      const payload: any = { password };
+      if (email) {
+        payload.email = email;
+      } else if (phone) {
+        payload.phone = phone;
+      }
+      
+      const response = await api.post('/auth/login', payload);
       const { access_token, user } = response.data;
       await AsyncStorage.setItem('token', access_token);
       set({ token: access_token, user });
