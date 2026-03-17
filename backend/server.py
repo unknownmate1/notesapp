@@ -85,6 +85,7 @@ class UserResponse(BaseModel):
     phone: Optional[str] = None
     profile_image: Optional[str] = None
     is_helper: bool = False
+    is_admin: bool = False
     helper_id: Optional[str] = None  # e.g., help00001
     helper_profile: Optional[HelperProfile] = None
     average_rating: Optional[float] = None
@@ -202,6 +203,7 @@ async def get_user_with_rating(user_doc):
         "phone": user_doc.get("phone"),
         "profile_image": user_doc.get("profile_image"),
         "is_helper": user_doc.get("is_helper", False),
+        "is_admin": user_doc.get("is_admin", False),
         "helper_id": user_doc.get("helper_id"),
         "helper_profile": user_doc.get("helper_profile"),
         "average_rating": average_rating,
