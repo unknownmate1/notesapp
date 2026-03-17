@@ -142,6 +142,16 @@ export default function Profile() {
                 </View>
               </View>
               
+              {user.helper_id && (
+                <View style={styles.helperIdCard}>
+                  <Ionicons name="id-card-outline" size={20} color="#007AFF" />
+                  <View style={styles.helperIdInfo}>
+                    <Text style={styles.helperIdLabel}>Helper ID</Text>
+                    <Text style={styles.helperIdValue}>{user.helper_id}</Text>
+                  </View>
+                </View>
+              )}
+              
               {user.helper_profile?.account_status && (
                 <View style={styles.statusCard}>
                   <View style={styles.statusHeader}>
@@ -427,5 +437,28 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
     lineHeight: 20,
+  },
+  helperIdCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E8F4FF',
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 16,
+    gap: 12,
+  },
+  helperIdInfo: {
+    flex: 1,
+  },
+  helperIdLabel: {
+    fontSize: 12,
+    color: '#666',
+    marginBottom: 4,
+  },
+  helperIdValue: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#007AFF',
+    letterSpacing: 1,
   },
 });

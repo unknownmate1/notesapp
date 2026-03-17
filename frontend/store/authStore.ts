@@ -29,6 +29,7 @@ interface User {
   profile_image: string | null;
   is_helper: boolean;
   is_admin?: boolean;
+  helper_id?: string | null;
   helper_profile: HelperProfile | null;
   average_rating: number | null;
   total_reviews: number;

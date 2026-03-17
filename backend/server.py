@@ -84,6 +84,7 @@ class UserResponse(BaseModel):
     phone: Optional[str] = None
     profile_image: Optional[str] = None
     is_helper: bool = False
+    helper_id: Optional[str] = None  # e.g., help00001
     helper_profile: Optional[HelperProfile] = None
     average_rating: Optional[float] = None
     total_reviews: int = 0
@@ -200,6 +201,7 @@ async def get_user_with_rating(user_doc):
         "phone": user_doc.get("phone"),
         "profile_image": user_doc.get("profile_image"),
         "is_helper": user_doc.get("is_helper", False),
+        "helper_id": user_doc.get("helper_id"),
         "helper_profile": user_doc.get("helper_profile"),
         "average_rating": average_rating,
         "total_reviews": len(reviews)
@@ -214,9 +216,9 @@ async def register(user_data: UserRegister):
     if existing_user:
         raise HTTPException(status_code=400, detail="Email already registered")
     
-    # Check if this is the first user (make them admin) or specific admin email
-    user_count = await db.users.count_documents({})
-    is_admin = user_count == 0 or user_data.email == "abhi25102002@gmail.com"
+    # List of admin emails
+    admin_emails = ["abhi25102002@gmail.com", "abhishektheaor@gmail.com"]
+    is_admin = user_data.email.lower() in [email.lower() for email in admin_emails]
     
     # Create user
     user_dict = {
@@ -286,12 +288,25 @@ async def update_profile(profile_data: UserProfile, current_user = Depends(get_c
 
 @api_router.put("/users/helper-profile", response_model=UserResponse)
 async def update_helper_profile(helper_data: HelperProfile, current_user = Depends(get_current_user)):
+    # Generate helper_id if user is becoming a helper for the first time
+    helper_id = None
+    if not current_user.get("is_helper"):
+        # Get the count of existing helpers to generate next ID
+        helper_count = await db.users.count_documents({"is_helper": True})
+        helper_id = f"help{str(helper_count + 1).zfill(5)}"  # e.g., help00001, help00002
+    else:
+        # Keep existing helper_id
+        helper_id = current_user.get("helper_id")
+    
+    update_data = {
+        "is_helper": True,
+        "helper_profile": helper_data.dict(),
+        "helper_id": helper_id
+    }
+    
     await db.users.update_one(
         {"_id": current_user["_id"]},
-        {"$set": {
-            "is_helper": True,
-            "helper_profile": helper_data.dict()
-        }}
+        {"$set": update_data}
     )
     
     updated_user = await db.users.find_one({"_id": current_user["_id"]})
@@ -762,6 +777,36 @@ async def reject_helper(helper_id: str, current_user = Depends(get_current_user)
             raise HTTPException(status_code=404, detail="Helper not found")
         
         return {"message": "Helper rejected"}
+    except HTTPException:
+        raise
+    except:
+        raise HTTPException(status_code=400, detail="Invalid helper ID")
+
+@api_router.delete("/admin/delete-helper/{helper_id}")
+async def delete_helper(helper_id: str, current_user = Depends(get_current_user)):
+    """Delete a helper account permanently (admin only)"""
+    if not current_user.get("is_admin", False):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    try:
+        # Delete the user account
+        result = await db.users.delete_one({"_id": ObjectId(helper_id), "is_helper": True})
+        
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="Helper not found")
+        
+        # Also delete related data
+        await db.bookings.delete_many({"$or": [
+            {"helper_id": helper_id},
+            {"client_id": helper_id}
+        ]})
+        await db.reviews.delete_many({"helper_id": helper_id})
+        await db.messages.delete_many({"$or": [
+            {"sender_id": helper_id},
+            {"receiver_id": helper_id}
+        ]})
+        
+        return {"message": "Helper account deleted successfully"}
     except HTTPException:
         raise
     except:
